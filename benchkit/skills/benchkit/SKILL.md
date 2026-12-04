@@ -215,12 +215,16 @@ has build recipes for essentially every registered system). Full guide:
    check.** `bk_run` (used by `programs/salmon/run.sh` above) already
    returns the launcher's real exit status, and `set -euo pipefail` then
    fails the script immediately on a bad run — no `|| true` needed, and
-   none should be added. If your launch doesn't fit `bk_run` (a custom
-   multi-process launcher like `torchrun`/`mpiexec` with its own per-rank
-   logs), capture the status explicitly instead of swallowing it:
+   none should be added. `bk_run --log "$logfile" -- <launcher and
+   arguments>` wraps any command, so prefer it and then check the marker
+   in `$logfile`. If you must hand-roll the launch (a custom
+   multi-process launcher such as `torchrun` with its own per-rank logs),
+   capture the status explicitly instead of swallowing it, and copy the
+   full log into `results/` before the checks so it survives a failure:
    ```sh
    status=0
    torchrun ... > "$logfile" 2>&1 || status=$?
+   cp "$logfile" results/
    if [ "$status" -ne 0 ] || ! grep -q "Training Complete" "$logfile"; then
      echo "run failed (exit $status, or no success marker)" >&2
      exit 1
