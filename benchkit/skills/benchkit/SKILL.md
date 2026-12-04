@@ -94,6 +94,27 @@ Fugaku-family systems, PBS on Miyabi-family, SLURM on R-CCS Cloud/RIKYU/etc.
 is the build-only equivalent, and `scripts/test_estimate_submit.sh` tests
 the estimation pipeline the same way.
 
+**Hand-rolled submissions must replicate the queue template.** If you
+bypass `test_submit.sh` (agent wrappers, one-off validation jobs), the
+`config/queue.csv` template is not applied for you — a recipe's `run.sh`
+only assumes the allocation it declares there. Read the row for your
+system's queue and copy its options rather than recalling them. The FJ
+(Fugaku) row, for example, carries `--mpi max-proc-per-node=${numproc_node}`
+and an `-x PJM_LLIO_GFSCACHE=...` volume list. A hand-submitted PJM job
+without the first fails `mpiexec -n N` with PLE 0005 ("specified number of
+processes is too many"); `max-proc-per-node` must equal the ranks per node
+you actually launch. Without the second, second-layer storage is unreadable
+from the job.
+
+Two more Fugaku lessons from the 2026-09 petsc-gmres validation:
+
+- `pjstat` never reports the application's exit status. Read
+  `<jobname>.<jobid>.out/.err` to learn whether the run actually succeeded.
+- For short validation jobs, `small` with a brief `elapse` is the default.
+  The `f-pt` resource group starts jobs much sooner but **consumes Fugaku
+  Points**, so use it only deliberately, after checking the project's
+  remaining balance.
+
 **Generating the CI pipeline** (rarely needed by hand — CI runs this
 itself, but useful to preview what a `list.csv` change will actually
 schedule):
