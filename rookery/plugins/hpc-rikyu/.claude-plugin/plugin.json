@@ -1,7 +1,7 @@
 {
   "name": "hpc-rikyu",
   "description": "Facility-specific HPC workflow skills for RIKYU (RIKEN AI4S / GB200). Install the hpc base plugin first for MCP tools.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": {
     "name": "William Dawson",
     "email": "william.dawson@riken.jp"
