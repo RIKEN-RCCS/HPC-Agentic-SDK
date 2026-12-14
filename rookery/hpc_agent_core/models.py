@@ -303,15 +303,23 @@ class JobSpec(BaseModel):
         return value
     arguments: list[str] = Field(default_factory=list)
     directory: str | None = Field(None, description="Working directory for the job")
-    environment: dict[str, str] = Field(default_factory=dict)
+    environment: dict[str, str] = Field(
+        default_factory=dict,
+        description=(
+            "Variables exported into the job as `export KEY='value'` lines, written before "
+            "pre_launch and the command, so a pre_launch line can still override one. Use this "
+            "instead of chaining `export` inside executable. Values are literal: $HOME or "
+            "$PATH are not expanded, so put those exports in pre_launch."
+        ),
+    )
     inherit_environment: bool = Field(True, description="Inherit submission environment variables")
     stdin_path: str | None = Field(None, description="Path to use as stdin (--input)")
     stdout_path: str | None = None
     stderr_path: str | None = None
     resources: ResourceSpec = Field(default_factory=ResourceSpec)
     attributes: JobAttributes = Field(default_factory=JobAttributes)
-    pre_launch: str | None = Field(None, description="Script lines to insert before executable")
-    post_launch: str | None = Field(None, description="Script lines to insert after executable")
+    pre_launch: str | None = Field(None, description="Shell lines run inside the job script before the launched command (module loads, cd, setup)")
+    post_launch: str | None = Field(None, description="Shell lines run inside the job script after the launched command (cleanup, copying results)")
     launcher: str | None = Field(None, description="Launcher prefix, e.g. 'srun' or 'mpirun -np 4'")
     container: Container | None = Field(None, description="Run inside a Singularity container")
 

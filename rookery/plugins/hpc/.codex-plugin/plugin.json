@@ -1,6 +1,6 @@
 {
   "name": "hpc",
-  "version": "0.2.0",
+  "version": "0.2.4",
   "description": "Shared HPC MCP servers and facility discovery. Install only the facility skill packs you use.",
   "author": {
     "name": "William Dawson",

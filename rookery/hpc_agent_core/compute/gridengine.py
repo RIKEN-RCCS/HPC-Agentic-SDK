@@ -121,14 +121,14 @@ class GridEngineBackend(SchedulerBackend):
         if spec.directory:
             # Grid Engine's -wd is not shell-evaluated either — same fix as
             # SlurmBackend's --chdir, see that comment.
-            lines.append(f"#$ -wd {norm_path(spec.directory)}")
+            lines.append(f"#$ -wd {shlex.quote(norm_path(spec.directory))}")
         else:
             lines.append("#$ -cwd")
 
         stdout = norm_path(spec.stdout_path or f"~/{self._jobs_dir}/{spec.name}.o")
         stderr = norm_path(spec.stderr_path or f"~/{self._jobs_dir}/{spec.name}.e")
-        lines.append(f"#$ -o {stdout}")
-        lines.append(f"#$ -e {stderr}")
+        lines.append(f"#$ -o {shlex.quote(stdout)}")
+        lines.append(f"#$ -e {shlex.quote(stderr)}")
 
         lines.append(f"#$ -l h_rt={hms}")
 
@@ -209,20 +209,28 @@ class GridEngineBackend(SchedulerBackend):
         )
 
     def _job_from_qacct(self, record: dict[str, str]) -> Job:
-        """failed!=0 -> FAILED; exit_status!=0 -> FAILED; else COMPLETED."""
+        """Any non-zero `failed` or `exit_status` -> FAILED; both present and
+        zero -> COMPLETED; otherwise UNKNOWN, never assumed to have worked."""
         jid = record.get("jobnumber", "")
-        failed = record.get("failed", "0").split()[0]  # e.g. "0" or "1  (Interrupted)"
-        try:
-            exit_code = int(record.get("exit_status", "0"))
-        except ValueError:
-            exit_code = None
 
-        if failed != "0":
+        def leading_int(key: str) -> int | None:
+            # e.g. "0", "1  (Interrupted)", "137 (Killed)"
+            try:
+                return int(record.get(key, "").split()[0])
+            except (ValueError, IndexError):
+                return None
+
+        failed = leading_int("failed")
+        exit_code = leading_int("exit_status")
+        message = record.get("failed") if failed else None
+
+        if failed or exit_code:
             state = JobState.FAILED
-        elif exit_code is not None and exit_code != 0:
-            state = JobState.FAILED
-        else:
+        elif failed == 0 and exit_code == 0:
             state = JobState.COMPLETED
+        else:
+            state = JobState.UNKNOWN
+            message = "qacct did not report both failed and exit_status"
 
         epoch = to_epoch(record.get("end_time", ""))
         return Job(
@@ -231,7 +239,7 @@ class GridEngineBackend(SchedulerBackend):
                 state=state,
                 time=epoch,
                 exit_code=exit_code,
-                message=record.get("failed") if failed != "0" else None,
+                message=message,
                 meta_data={
                     "scheduler": "gridengine",
                     "native_state": "qacct",
