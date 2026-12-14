@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "hpc-rccs-cloud",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Facility-specific HPC workflow skills for R-CCS Cloud. Install the hpc base plugin first for MCP tools.",
   "author": {
     "name": "William Dawson",

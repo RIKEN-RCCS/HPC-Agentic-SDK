@@ -1,6 +1,6 @@
 {
   "name": "hpc-fugaku",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "description": "Facility-specific HPC workflow skills for Fugaku. Install the hpc base plugin first for MCP tools.",
   "author": {
     "name": "William Dawson",

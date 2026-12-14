@@ -34,9 +34,11 @@ Settings resolve in order: environment variable > that facility's config
 file > the registered default. The config file lives at
 `~/.hpc-agent/<slug>.json` — one common directory, one file per facility.
 `<SLUG_UPPER>_CONFIG` overrides it to an arbitrary path. No credentials are
-stored in this module — SSH is key-based, and the only secret ever handled
-here is an optional embedding API key, read per-call rather than cached, so
-a changed key takes effect without a restart.
+stored in this module. SSH normally uses keys or a multiplexed connection; a
+user may instead point `computer.passfile` at a password file, whose contents
+are not read here. The only secret ever read here is an optional embedding API
+key, read per-call rather than cached, so a changed key takes effect without a
+restart.
 """
 import json
 import os

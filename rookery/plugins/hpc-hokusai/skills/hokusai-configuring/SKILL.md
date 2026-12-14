@@ -72,9 +72,11 @@ is absent, so an existing config keeps working unchanged.
      front-end/login node** (not a personal laptop)? Use
      `"host": "localhost"` instead — no SSH key needed. Skip the
      verification step below for this case; there's nothing to probe.
-   - Verify with: `ssh -o BatchMode=yes <host> 'echo ok'` (BatchMode
-     matters — the server cannot answer a password prompt; key-based auth
-     is required). Not applicable for `"host": "localhost"`.
+   - Verify with: `ssh -o BatchMode=yes <host> 'echo ok'`. The server
+     cannot answer a password prompt, so use key-based auth or a
+     multiplexed connection. If you choose a password file instead
+     (`computer.passfile`, needs `sshpass`), keep it readable only by you
+     and verify with `hpc-doctor`. Not applicable for `"host": "localhost"`.
    - **Enable SSH multiplexing unless the user explicitly opts out.** This
      lets repeated agent operations reuse one authenticated connection rather
      than making the login node authenticate every call. Recommend an SSH
